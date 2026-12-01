@@ -1,33 +1,49 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile-dto.js';
 import { UpdateProfileDto } from './dto/update-profile-dto.js';
+import { ProfilesService } from './profiles.service.js';
+
 @Controller('profiles')
 export class ProfilesController {
+  constructor(private profilesService: ProfilesService) {}
   @Get()
   findAll(@Query('location') location: string) {
-    return [{ location }];
+    return this.profilesService.findAll();
   }
+
   @Get(':id')
-  findOne(@Param('id') id: number) {
-    return { id };
+  findOne(@Param('id') id: string) {
+    return this.profilesService.findOne(id);
   }
-  @Get(':id')
-  findOnee(@Param('id') id: number) {
-    return { id };
+
+  @Post()
+  create(@Body() createProfileDto: CreateProfileDto) {
+    return this.profilesService.Create(createProfileDto);
   }
-  @Post(':id')
-  Create(@Body() createProfileDto: CreateProfileDto) {
-    return {
-      name: createProfileDto.name,
-      description: createProfileDto.description,
-      date: createProfileDto.date,
-    };
-  }
+
   @Put(':id')
-  Update(@Body() @Param('id') id: string, UpdateProfileDto: UpdateProfileDto) {
-    return {
-      id,
-      ...UpdateProfileDto,
-    };
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProfileDto: UpdateProfileDto,
+  ) {
+    return { id, ...updateProfileDto };
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return;
   }
 }

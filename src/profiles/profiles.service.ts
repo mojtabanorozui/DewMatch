@@ -28,7 +28,13 @@ export class ProfilesService {
     return this.profiles;
   }
   findOne(id: string) {
-    return this.profiles.find((profiles) => profiles.id === id);
+    const matchingProfile = this.profiles.find(
+      (profiles) => profiles.id === id,
+    );
+    if (!matchingProfile) {
+      throw new NotFoundException(`profile with ${id} not found`);
+    }
+    return matchingProfile;
   }
   Create(createProfileDto: CreateProfileDto) {
     const newProfile = {
@@ -49,5 +55,13 @@ export class ProfilesService {
     }
     this.profiles[indexid] = updatedProfile;
     return updatedProfile;
+  }
+  Delete(id: string) {
+    const index = this.profiles.findIndex((profiles) => profiles.id === id);
+    if (index === -1) {
+      throw new NotFoundException('Profile not Found');
+    }
+    this.profiles.splice(index, 1);
+    return { message: 'Profile delete succsefully' };
   }
 }

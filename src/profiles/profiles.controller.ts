@@ -6,11 +6,12 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
 } from '@nestjs/common';
+import type { UUID } from 'crypto';
 import { CreateProfileDto } from './dto/create-profile-dto.js';
 import { UpdateProfileDto } from './dto/update-profile-dto.js';
 import { ProfilesService } from './profiles.service.js';
@@ -24,7 +25,7 @@ export class ProfilesController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: UUID) {
     return this.profilesService.findOne(id);
   }
 
@@ -35,15 +36,15 @@ export class ProfilesController {
 
   @Put(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() updateProfileDto: UpdateProfileDto,
   ) {
-    return { id, ...updateProfileDto };
+    return this.profilesService.Update(id, updateProfileDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return;
+  remove(@Param('id', ParseUUIDPipe) id: UUID) {
+    return this.profilesService.Delete(id);
   }
 }

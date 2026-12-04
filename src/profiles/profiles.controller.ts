@@ -10,11 +10,14 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
+  ValidationPipe,
 } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { CreateProfileDto } from './dto/create-profile-dto.js';
 import { UpdateProfileDto } from './dto/update-profile-dto.js';
 import { ProfilesService } from './profiles.service.js';
+import { ProfilesGuard } from './profiles.guard.js';
 
 @Controller('profiles')
 export class ProfilesController {
@@ -30,19 +33,20 @@ export class ProfilesController {
   }
 
   @Post()
-  create(@Body() createProfileDto: CreateProfileDto) {
+  create(@Body(new ValidationPipe()) createProfileDto: CreateProfileDto) {
     return this.profilesService.Create(createProfileDto);
   }
 
   @Put(':id')
   update(
     @Param('id', ParseUUIDPipe) id: UUID,
-    @Body() updateProfileDto: UpdateProfileDto,
+    @Body(new ValidationPipe()) updateProfileDto: UpdateProfileDto,
   ) {
     return this.profilesService.Update(id, updateProfileDto);
   }
 
   @Delete(':id')
+  @UseGuards(ProfilesGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseUUIDPipe) id: UUID) {
     return this.profilesService.Delete(id);

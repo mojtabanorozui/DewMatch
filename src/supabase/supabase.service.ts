@@ -8,7 +8,9 @@ export class SupabaseService {
 
   constructor(private configService: ConfigService) {
     const supabaseUrl = this.configService.getOrThrow<string>('SUPABASE_URL');
-    const supabaseKey = this.configService.getOrThrow<string>('SUPABASE_Key');
+    const supabaseKey = this.configService.getOrThrow<string>(
+      'SUPABASE_SECRET_KEY',
+    );
 
     this.supaBase = createClient(supabaseUrl, supabaseKey);
   }

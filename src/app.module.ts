@@ -4,14 +4,16 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
-    ProfilesModule,
-    SupabaseModule,
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ProfilesModule,
+    SupabaseModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

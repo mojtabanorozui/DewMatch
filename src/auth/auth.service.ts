@@ -12,4 +12,19 @@ export class AuthService {
     }
     return data;
   }
+
+  async signIn(email: string, password: string) {
+    const supabase = this.supabaseService.getClient();
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  }
 }

@@ -5,5 +5,5 @@ export class UpdateProfileDto {
   @Length(3, 50)
   name: string;
   @IsString()
-  descripiton: string;
+  description: string;
 }

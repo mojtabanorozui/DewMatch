@@ -1,10 +1,20 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
+import { SupabaseModule } from './supabase/supabase.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
-  imports: [ProfilesModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    ProfilesModule,
+    SupabaseModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

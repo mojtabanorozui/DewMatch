@@ -10,15 +10,19 @@ node_modules/
 dist/
 .next/
 out/
+build/
+coverage/
 
 # Logs
 *.log
-npm-debug.log*
 
-# OS files
-.DS_Store
-Thumbs.db
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
 
-# IDE
-.vscode/
-.idea/
+# Deployment
+.vercel/
+
+# Git backups
+front-end-git-backup/
+.git-incomplete-backup/

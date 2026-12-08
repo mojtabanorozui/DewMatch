@@ -5,50 +5,55 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseUUIDPipe,
   Post,
   Put,
-  Query,
+  Req,
   UseGuards,
   ValidationPipe,
 } from '@nestjs/common';
-import type { UUID } from 'crypto';
+import { SupabaseAuthGuard } from '../auth/guards/supabase-auth.guard.js';
+import type { AuthenticatedRequest } from '../auth/types/authenticated-request.js';
 import { CreateProfileDto } from './dto/create-profile-dto.js';
 import { UpdateProfileDto } from './dto/update-profile-dto.js';
 import { ProfilesService } from './profiles.service.js';
-import { ProfilesGuard } from './profiles.guard.js';
 
 @Controller('profiles')
 export class ProfilesController {
   constructor(private profilesService: ProfilesService) {}
   @Get()
-  findAll(@Query('location') location: string) {
+  @UseGuards(SupabaseAuthGuard)
+  findAll() {
     return this.profilesService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: UUID) {
-    return this.profilesService.findOne(id);
+  @Get('me')
+  @UseGuards(SupabaseAuthGuard)
+  findMyProfile(@Req() req: AuthenticatedRequest) {
+    return this.profilesService.findMyProfile(req.user.id);
   }
 
   @Post()
-  create(@Body(new ValidationPipe()) createProfileDto: CreateProfileDto) {
-    return this.profilesService.Create(createProfileDto);
+  @UseGuards(SupabaseAuthGuard)
+  create(
+    @Req() req: AuthenticatedRequest,
+    @Body(new ValidationPipe()) createProfileDto: CreateProfileDto,
+  ) {
+    return this.profilesService.create(createProfileDto, req.user.id);
   }
 
-  @Put(':id')
-  update(
-    @Param('id', ParseUUIDPipe) id: UUID,
+  @Put('me')
+  @UseGuards(SupabaseAuthGuard)
+  updateMyProfile(
+    @Req() req: AuthenticatedRequest,
     @Body(new ValidationPipe()) updateProfileDto: UpdateProfileDto,
   ) {
-    return this.profilesService.Update(id, updateProfileDto);
+    return this.profilesService.UpdateMyProfile(req.user.id, updateProfileDto);
   }
 
-  @Delete(':id')
-  @UseGuards(ProfilesGuard)
+  @Delete('me')
+  @UseGuards(SupabaseAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: UUID) {
-    return this.profilesService.Delete(id);
+  removeMyProfile(@Req() req: AuthenticatedRequest) {
+    return this.profilesService.DeleteMyProfile(req.user.id);
   }
 }
